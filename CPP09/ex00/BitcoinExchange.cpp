@@ -91,21 +91,35 @@ int	BitcoinExchange::checkDate(const std::string &line)
 			return 0;
 		}
 	}
-	
+
 	std::string year = date.substr(0, date.find("-"));
 	std::string month = date.substr(date.find("-") + 1, date.find_last_of("-") - date.find("-") - 1);
 	std::string day = date.substr(date.find_last_of("-") + 1);
-
+	
+	int number_of_days[] = {0,31,28,31,30,31,30,31,31,30,31,30,31};
 	int yearInt = atoi(year.c_str());
-	//int dayInt = atoi(day.c_str());
-	//int monthInt = atoi(month.c_str());
+	int dayInt = atoi(day.c_str());
+	int monthInt = atoi(month.c_str());
 
 	if (yearInt <= 2008 || yearInt > 2022)
 	{
 		std::cerr << "Error: year out of range." << std::endl;
 		return 0;
 	}
-
+	else if ((yearInt % 400 == 0) || (yearInt % 4 == 0 &&  yearInt % 100 != 0))
+			number_of_days[2] = 29;
+	else
+		number_of_days[2] = 28;
+	if (monthInt < 1 || monthInt > 12)
+	{
+		std::cerr << "Error: month out of range." << std::endl;
+		return 0;
+	}
+	if (dayInt < 1 || dayInt > number_of_days[monthInt])
+	{
+		std::cerr << "Error: day out of range." << std::endl;
+		return 0;
+	}
 	std::cout << year << "-" << month << "-" << day << "\n";
 
 	return 1;
