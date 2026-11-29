@@ -21,6 +21,9 @@ BitcoinExchange::~BitcoinExchange()
 
 void	BitcoinExchange::validateInput(const std::string &input)
 {
+	std::string date;
+	std::string value;
+
 	std::ifstream fs(input.c_str());
 	if (fs.is_open())
 	{
@@ -30,9 +33,11 @@ void	BitcoinExchange::validateInput(const std::string &input)
 			throw std::runtime_error("Error: Invalid File");
 		while(getline(fs, line))
 		{
-			if (!checkFormat(line))
+			if (!checkFormat(line, date, value))
 				continue;
-			else if (!checkDate(line))
+			else if (!checkDate(date))
+				continue;
+			else if (!checkValue(value))
 				continue;
 		}	
 	}
@@ -40,7 +45,7 @@ void	BitcoinExchange::validateInput(const std::string &input)
 		throw std::runtime_error("Error: File not found");
 }
 
-int	BitcoinExchange::checkFormat(const std::string &line)
+int	BitcoinExchange::checkFormat(const std::string &line, std::string &date, std::string &value)
 {
 	std::size_t pos = line.find("|");
 	if (pos == std::string::npos)
@@ -48,8 +53,8 @@ int	BitcoinExchange::checkFormat(const std::string &line)
 		std::cerr << "Error: bad input" << "\n";
 		return 0;
 	}	
-	std::string date = line.substr(0, pos);
-	std::string value = line.substr(pos + 1);
+	date = line.substr(0, pos);
+	value = line.substr(pos + 1);
 
 	if (date.empty() || date.find_first_not_of(" \t") == std::string::npos)
 	{
@@ -69,32 +74,31 @@ int	BitcoinExchange::checkFormat(const std::string &line)
 	return 1;
 }
 
-int	BitcoinExchange::checkDate(const std::string &line)
+int	BitcoinExchange::checkDate(const std::string &date)
 {
-	std::string str = line.substr(0, line.find("|"));
-	std::size_t first_char = str.find_first_not_of(" \t");
-	std::size_t last_char = str.find_last_not_of(" \t");
-	std::string date = str.substr(first_char, last_char - first_char + 1);
+	std::size_t first_char = date.find_first_not_of(" \t");
+	std::size_t last_char = date.find_last_not_of(" \t");
+	std::string str = date.substr(first_char, last_char - first_char + 1);
 
-	if (date.size() != 10 || (date[4] != '-' || date[7] != '-'))
+	if (str.size() != 10 || (str[4] != '-' || str[7] != '-'))
 	{
 		std::cerr << "Error: Wrong date format => <YYYY-DD-MM>" << "\n";
 		return 0;
 	}
-	for (std::size_t i = 0; i < date.size(); i++)
+	for (std::size_t i = 0; i < str.size(); i++)
 	{
-		if (date[i] == '-')
+		if (str[i] == '-')
 			i++;
-		else if (std::isdigit(date[i]) == 0)
+		else if (std::isdigit(static_cast<unsigned char>(str[i]) == 0))
 		{
 			std::cerr << "Error: Wrong date format => <YYYY-DD-MM>" << "\n";
 			return 0;
 		}
 	}
 
-	std::string year = date.substr(0, date.find("-"));
-	std::string month = date.substr(date.find("-") + 1, date.find_last_of("-") - date.find("-") - 1);
-	std::string day = date.substr(date.find_last_of("-") + 1);
+	std::string year = str.substr(0, str.find("-"));
+	std::string month = str.substr(str.find("-") + 1, str.find_last_of("-") - str.find("-") - 1);
+	std::string day = str.substr(str.find_last_of("-") + 1);
 	
 	int number_of_days[] = {0,31,28,31,30,31,30,31,31,30,31,30,31};
 	int yearInt = atoi(year.c_str());
@@ -120,7 +124,21 @@ int	BitcoinExchange::checkDate(const std::string &line)
 		std::cerr << "Error: day out of range." << std::endl;
 		return 0;
 	}
-	std::cout << year << "-" << month << "-" << day << "\n";
 
+	return 1;
+}
+
+//CRIAR FUNCAO EraseWhitespaces
+int	BitcoinExchange::checkValue(const std::string &value)
+{
+	std::size_t first_char = value.find_first_not_of(" \t");
+	std::size_t last_char = value.find_last_not_of(" \t");
+	std::string value_str = value.substr(first_char, last_char - first_char + 1);
+	
+	char *end;
+	double number = std::strtod(value_str.c_str(), &end);
+
+
+	std::cout << value_str << std::endl;
 	return 1;
 }

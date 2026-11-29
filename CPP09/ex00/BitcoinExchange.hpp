@@ -24,8 +24,9 @@ class BitcoinExchange
 		~BitcoinExchange(); */
 
 		void	validateInput(const std::string &input);
-		int		checkFormat(const std::string &line);
-		int	checkDate(const std::string &line);
+		int		checkFormat(const std::string &line, std::string &date, std::string &value);
+		int	checkDate(const std::string &date);
+		int checkValue(const std::string &value);
 };
 
 #endif
