@@ -1,37 +1,58 @@
 #include "BitcoinExchange.hpp"
 
-/* BitcoinExchange::BitcoinExchange()
+BitcoinExchange::BitcoinExchange()
 {
-
+	loadDataBase("data.csv");
 }
 
-BitcoinExchange::BitcoinExchange(const BitcoinExchange& other)
+/* BitcoinExchange::BitcoinExchange(const BitcoinExchange& other)
 {
 
 }
 BitcoinExchange &BitcoinExchange::operator=(const BitcoinExchange& other)
 {
 
-}
-
-BitcoinExchange::~BitcoinExchange()
-{
-
 } */
+
+BitcoinExchange::~BitcoinExchange(){}
+
+void	BitcoinExchange::loadDataBase(const std::string &data_base)
+{
+	std::ifstream file(data_base.c_str());
+	if (!file.is_open())
+		throw std::runtime_error("Error: File not found");
+
+	std::string line;
+	getline(file, line);
+	if (line.empty() || line != "date,exchange_rate")
+			throw std::runtime_error("Error: Invalid File");
+	while(getline(file,line))
+	{
+		if (line.empty())
+			continue;
+		std::size_t pos = line.find(",");
+		if (pos == std::string::npos)
+			throw std::runtime_error("Error: Incorret Format.");
+		std::string date = line.substr(0, pos);
+		std::string value = line.substr(pos + 1);
+		if (!checkDate(date))
+			throw std::runtime_error("Error: Invalid date.");
+	}
+}
 
 void	BitcoinExchange::validateInput(const std::string &input)
 {
 	std::string date;
 	std::string value;
 
-	std::ifstream fs(input.c_str());
-	if (fs.is_open())
+	std::ifstream file(input.c_str());
+	if (file.is_open())
 	{
 		std::string line;
-		getline(fs, line);
+		getline(file, line);
 		if (line.empty() || line != "date | value")
 			throw std::runtime_error("Error: Invalid File");
-		while(getline(fs, line))
+		while(getline(file, line))
 		{
 			if (!checkFormat(line, date, value))
 				continue;
@@ -89,7 +110,7 @@ int	BitcoinExchange::checkDate(const std::string &date)
 	{
 		if (str[i] == '-')
 			i++;
-		else if (std::isdigit(static_cast<unsigned char>(str[i]) == 0))
+		else if (std::isdigit(static_cast<unsigned char>(str[i])) == 0)
 		{
 			std::cerr << "Error: Wrong date format => <YYYY-DD-MM>" << "\n";
 			return 0;

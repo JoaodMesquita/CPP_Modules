@@ -4,6 +4,7 @@
 #include <iostream>
 #include <fstream>
 #include <cstdlib>
+#include <map>
 
 struct DATE
 {
@@ -14,19 +15,22 @@ struct DATE
 
 class BitcoinExchange
 {
+	private:
 
-
-
-	public:
-	/* 	BitcoinExchange();
-		BitcoinExchange(const BitcoinExchange& other);
-		BitcoinExchange &operator=(const BitcoinExchange& other);
-		~BitcoinExchange(); */
-
-		void	validateInput(const std::string &input);
+		std::map<std::string, double> _database;
 		int		checkFormat(const std::string &line, std::string &date, std::string &value);
 		int	checkDate(const std::string &date);
 		int checkValue(const std::string &value);
+		void loadDataBase(const std::string &data_base);
+
+	public:
+
+		BitcoinExchange();
+		//BitcoinExchange(const BitcoinExchange& other);
+		//BitcoinExchange &operator=(const BitcoinExchange& other);
+		~BitcoinExchange();
+
+		void	validateInput(const std::string &input);
 };
 
 #endif
