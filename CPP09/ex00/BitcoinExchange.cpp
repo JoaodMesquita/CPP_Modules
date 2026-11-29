@@ -137,8 +137,21 @@ int	BitcoinExchange::checkValue(const std::string &value)
 	
 	char *end;
 	double number = std::strtod(value_str.c_str(), &end);
-
-
-	std::cout << value_str << std::endl;
+	if (end == value_str.c_str() || *end != '\0')
+	{
+		std::cerr << "Error: bad input." << std::endl;
+		return 0;
+	}
+	else if (number < 0)
+	{
+		std::cerr << "Error: not a positive number." << std::endl;
+		return 0;
+	}
+	else if (number > 1000)
+	{
+		std::cerr << "Error: too large number." << std::endl;
+		return 0;
+	}
+	std::cout << number << std::endl;
 	return 1;
 }
