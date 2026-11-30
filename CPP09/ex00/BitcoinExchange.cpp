@@ -33,10 +33,23 @@ void	BitcoinExchange::loadDataBase(const std::string &data_base)
 		std::size_t pos = line.find(",");
 		if (pos == std::string::npos)
 			throw std::runtime_error("Error: Incorret Format.");
+
 		std::string date = line.substr(0, pos);
-		std::string value = line.substr(pos + 1);
 		if (!checkDate(date))
 			throw std::runtime_error("Error: Invalid date.");
+
+		std::string exchange_rate = line.substr(pos + 1);
+		if (exchange_rate.empty() || exchange_rate.find_first_not_of(" \t") == std::string::npos)
+			throw std::runtime_error("Error: Invalid exchange rate.");
+
+		std::size_t first_char = exchange_rate.find_first_not_of(" \t");
+		std::size_t last_char = exchange_rate.find_last_not_of(" \t");
+		std::string exchange_rate_value = exchange_rate.substr(first_char, last_char - first_char + 1);
+		
+		char *end;
+		double number = std::strtod(exchange_rate_value.c_str(), &end);
+		if (end == exchange_rate_value.c_str() || *end != '\0' || number < 0)
+			throw std::runtime_error("Error: Invalid exchange rate value");
 	}
 }
 
