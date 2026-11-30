@@ -6,13 +6,6 @@
 #include <cstdlib>
 #include <map>
 
-struct DATE
-{
-	int day;
-	int month;
-	int year;
-};
-
 class BitcoinExchange
 {
 	private:
@@ -22,6 +15,7 @@ class BitcoinExchange
 		int	checkDate(const std::string &date);
 		int checkValue(const std::string &value);
 		void loadDataBase(const std::string &data_base);
+		double getExchangeRate(const std::string &date) const;
 
 	public:
 
