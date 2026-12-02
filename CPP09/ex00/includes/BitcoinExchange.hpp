@@ -40,6 +40,7 @@ class BitcoinExchange
 		~BitcoinExchange();
 
 		void	validateInput(const std::string &input);
+		int		errorMessage(const std::string error);
 };
 
 #endif

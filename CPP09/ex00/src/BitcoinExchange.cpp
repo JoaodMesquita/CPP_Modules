@@ -91,28 +91,17 @@ int	BitcoinExchange::checkFormat(const std::string &line, std::string &date, std
 {
 	std::size_t pos = line.find("|");
 	if (pos == std::string::npos)
-	{
-		std::cerr << BAD_INPUT << "\n";
-		return 0;
-	}	
+		return errorMessage(BAD_INPUT);
+
 	date = line.substr(0, pos);
 	value = line.substr(pos + 1);
 
 	if (date.empty() || date.find_first_not_of(" \t") == std::string::npos)
-	{
-		std::cerr << BAD_INPUT << "\n";
-		return 0;
-	}
+		return errorMessage(BAD_INPUT);
 	else if (value.empty() || value.find_first_not_of(" \t") == std::string::npos)
-	{
-		std::cerr << BAD_INPUT << "\n";
-		return 0;
-	}
+		return errorMessage(BAD_INPUT);
 	else if (value.find("|") != std::string::npos)
-	{
-		std::cerr << BAD_INPUT << "\n";
-		return 0;
-	}
+		return errorMessage(BAD_INPUT);
 	return 1;
 }
 
@@ -123,19 +112,13 @@ int	BitcoinExchange::checkDate(const std::string &date)
 	std::string str = date.substr(first_char, last_char - first_char + 1);
 
 	if (str.size() != 10 || (str[4] != '-' || str[7] != '-'))
-	{
-		std::cerr << WRONG_DATE_FORMAT << "\n";
-		return 0;
-	}
+		return errorMessage(WRONG_DATE_FORMAT);
 	for (std::size_t i = 0; i < str.size(); i++)
 	{
 		if (str[i] == '-')
 			i++;
 		else if (std::isdigit(static_cast<unsigned char>(str[i])) == 0)
-		{
-			std::cerr << WRONG_DATE_FORMAT << "\n";
-			return 0;
-		}
+			return errorMessage(WRONG_DATE_FORMAT);
 	}
 
 	std::string year = str.substr(0, str.find("-"));
@@ -148,24 +131,15 @@ int	BitcoinExchange::checkDate(const std::string &date)
 	int monthInt = atoi(month.c_str());
 
 	if (yearInt <= 1800 || yearInt > 3000)
-	{
-		std::cerr << YEAR_ERROR << std::endl;
-		return 0;
-	}
-	else if ((yearInt % 400 == 0) || (yearInt % 4 == 0 &&  yearInt % 100 != 0))
+		return errorMessage(YEAR_ERROR);
+	else if ((yearInt % 400 == 0) || (yearInt % 4 == 0 && yearInt % 100 != 0))
 			number_of_days[2] = 29;
 	else
 		number_of_days[2] = 28;
 	if (monthInt < 1 || monthInt > 12)
-	{
-		std::cerr << MONTH_ERROR << std::endl;
-		return 0;
-	}
+		return errorMessage(MONTH_ERROR);
 	if (dayInt < 1 || dayInt > number_of_days[monthInt])
-	{
-		std::cerr << DAY_ERROR << std::endl;
-		return 0;
-	}
+		return errorMessage(DAY_ERROR);
 	return 1;
 }
 
@@ -178,20 +152,11 @@ int	BitcoinExchange::checkValue(const std::string &value)
 	char *end;
 	double number = std::strtod(value_str.c_str(), &end);
 	if (end == value_str.c_str() || *end != '\0')
-	{
-		std::cerr << BAD_INPUT << std::endl;
-		return 0;
-	}
+		return errorMessage(BAD_INPUT);
 	else if (number < 0)
-	{
-		std::cerr << NOT_POSITIVE << std::endl;
-		return 0;
-	}
+		return errorMessage(NOT_POSITIVE);
 	else if (number > 1000)
-	{
-		std::cerr << TOO_LARGE << std::endl;
-		return 0;
-	}
+		return errorMessage(TOO_LARGE);
 	return 1;
 }
 
@@ -204,4 +169,8 @@ double BitcoinExchange::getExchangeRate(const std::string &date) const
 	return it->second;
 }
 
-//CRIAR FUNCAO EraseWhitespaces
+int	BitcoinExchange::errorMessage(const std::string error)
+{
+	std::cerr << error << std::endl;
+	return 0;
+}
