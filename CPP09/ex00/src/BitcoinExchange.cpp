@@ -20,27 +20,27 @@ void	BitcoinExchange::loadDataBase(const std::string &data_base)
 {
 	std::ifstream file(data_base.c_str());
 	if (!file.is_open())
-		throw std::runtime_error("Error: File not found.");
+		throw std::runtime_error(FILE_NOT_FOUND);
 
 	std::string line;
 	getline(file, line);
 	if (line.empty() || line != "date,exchange_rate")
-			throw std::runtime_error("Error: Invalid File");
+			throw std::runtime_error(INVALID_FILE);
 	while(getline(file,line))
 	{
 		if (line.empty())
 			continue;
 		std::size_t pos = line.find(",");
 		if (pos == std::string::npos)
-			throw std::runtime_error("Error: Incorrect Format.");
+			throw std::runtime_error(BAD_FORMAT);
 
 		std::string date = line.substr(0, pos);
 		if (!checkDate(date))
-			throw std::runtime_error("Error: Invalid date.");
+			throw std::runtime_error(INVALID_DATE);
 
 		std::string exchange_rate = line.substr(pos + 1);
 		if (exchange_rate.empty() || exchange_rate.find_first_not_of(" \t") == std::string::npos)
-			throw std::runtime_error("Error: Invalid exchange rate.");
+			throw std::runtime_error(INVALID_EXCHANGE_RATE);
 
 		std::size_t first_char = exchange_rate.find_first_not_of(" \t");
 		std::size_t last_char = exchange_rate.find_last_not_of(" \t");
@@ -49,10 +49,10 @@ void	BitcoinExchange::loadDataBase(const std::string &data_base)
 		char *end;
 		double number = std::strtod(exchange_rate_value.c_str(), &end);
 		if (end == exchange_rate_value.c_str() || *end != '\0' || number < 0)
-			throw std::runtime_error("Error: Invalid exchange rate value.");
+			throw std::runtime_error(INVALID_EXCHANGE_RATE);
 		
 		if(!_database.insert(std::make_pair(date, number)).second)
-			throw std::runtime_error("Error: Duplicate date.");
+			throw std::runtime_error(DUPLICATE_DATE);
 	}
 }
 
@@ -67,7 +67,7 @@ void	BitcoinExchange::validateInput(const std::string &input)
 		std::string line;
 		getline(file, line);
 		if (line.empty() || line != "date | value")
-			throw std::runtime_error("Error: Invalid File.");
+			throw std::runtime_error(INVALID_FILE);
 		while(getline(file, line))
 		{
 			if (!checkFormat(line, date, value))
@@ -84,7 +84,7 @@ void	BitcoinExchange::validateInput(const std::string &input)
 		}	
 	}
 	else
-		throw std::runtime_error("Error: File not found.");
+		throw std::runtime_error(FILE_NOT_FOUND);
 }
 
 int	BitcoinExchange::checkFormat(const std::string &line, std::string &date, std::string &value)
@@ -92,7 +92,7 @@ int	BitcoinExchange::checkFormat(const std::string &line, std::string &date, std
 	std::size_t pos = line.find("|");
 	if (pos == std::string::npos)
 	{
-		std::cerr << "Error: bad input." << "\n";
+		std::cerr << BAD_INPUT << "\n";
 		return 0;
 	}	
 	date = line.substr(0, pos);
@@ -100,17 +100,17 @@ int	BitcoinExchange::checkFormat(const std::string &line, std::string &date, std
 
 	if (date.empty() || date.find_first_not_of(" \t") == std::string::npos)
 	{
-		std::cerr << "Error: bad input." << "\n";
+		std::cerr << BAD_INPUT << "\n";
 		return 0;
 	}
 	else if (value.empty() || value.find_first_not_of(" \t") == std::string::npos)
 	{
-		std::cerr << "Error: bad input." << "\n";
+		std::cerr << BAD_INPUT << "\n";
 		return 0;
 	}
 	else if (value.find("|") != std::string::npos)
 	{
-		std::cerr << "Error: bad input." << "\n";
+		std::cerr << BAD_INPUT << "\n";
 		return 0;
 	}
 	return 1;
@@ -124,7 +124,7 @@ int	BitcoinExchange::checkDate(const std::string &date)
 
 	if (str.size() != 10 || (str[4] != '-' || str[7] != '-'))
 	{
-		std::cerr << "Error: Wrong date format => <YYYY-DD-MM>." << "\n";
+		std::cerr << WRONG_DATE_FORMAT << "\n";
 		return 0;
 	}
 	for (std::size_t i = 0; i < str.size(); i++)
@@ -133,7 +133,7 @@ int	BitcoinExchange::checkDate(const std::string &date)
 			i++;
 		else if (std::isdigit(static_cast<unsigned char>(str[i])) == 0)
 		{
-			std::cerr << "Error: Wrong date format => <YYYY-DD-MM>." << "\n";
+			std::cerr << WRONG_DATE_FORMAT << "\n";
 			return 0;
 		}
 	}
@@ -149,7 +149,7 @@ int	BitcoinExchange::checkDate(const std::string &date)
 
 	if (yearInt <= 1800 || yearInt > 3000)
 	{
-		std::cerr << "Error: year out of range." << std::endl;
+		std::cerr << YEAR_ERROR << std::endl;
 		return 0;
 	}
 	else if ((yearInt % 400 == 0) || (yearInt % 4 == 0 &&  yearInt % 100 != 0))
@@ -158,12 +158,12 @@ int	BitcoinExchange::checkDate(const std::string &date)
 		number_of_days[2] = 28;
 	if (monthInt < 1 || monthInt > 12)
 	{
-		std::cerr << "Error: month out of range." << std::endl;
+		std::cerr << MONTH_ERROR << std::endl;
 		return 0;
 	}
 	if (dayInt < 1 || dayInt > number_of_days[monthInt])
 	{
-		std::cerr << "Error: day out of range." << std::endl;
+		std::cerr << DAY_ERROR << std::endl;
 		return 0;
 	}
 
@@ -180,17 +180,17 @@ int	BitcoinExchange::checkValue(const std::string &value)
 	double number = std::strtod(value_str.c_str(), &end);
 	if (end == value_str.c_str() || *end != '\0')
 	{
-		std::cerr << "Error: bad input." << std::endl;
+		std::cerr << BAD_INPUT << std::endl;
 		return 0;
 	}
 	else if (number < 0)
 	{
-		std::cerr << "Error: not a positive number." << std::endl;
+		std::cerr << NOT_POSITIVE << std::endl;
 		return 0;
 	}
 	else if (number > 1000)
 	{
-		std::cerr << "Error: too large a number." << std::endl;
+		std::cerr << TOO_LARGE << std::endl;
 		return 0;
 	}
 	return 1;
@@ -200,7 +200,7 @@ double BitcoinExchange::getExchangeRate(const std::string &date) const
 {
 	std::map<std::string, double>::const_iterator it = _database.upper_bound(date);
 	if (it == _database.begin())
-		throw std::runtime_error("Error: No earlier date in database was found.");
+		throw std::runtime_error(NO_EARLIER_DATE);
 	it--;
 	return it->second;
 }
