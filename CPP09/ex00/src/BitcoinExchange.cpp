@@ -166,7 +166,6 @@ int	BitcoinExchange::checkDate(const std::string &date)
 		std::cerr << DAY_ERROR << std::endl;
 		return 0;
 	}
-
 	return 1;
 }
 
@@ -206,4 +205,3 @@ double BitcoinExchange::getExchangeRate(const std::string &date) const
 }
 
 //CRIAR FUNCAO EraseWhitespaces
-//criar header para mensagens de erro

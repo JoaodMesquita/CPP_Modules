@@ -6,7 +6,6 @@
 #include <cstdlib>
 #include <map>
 
-
 #define FILE_NOT_FOUND "Error: File not found."
 #define INVALID_FILE "Error: Invalid File"
 #define BAD_FORMAT "Error: Incorrect Format."
