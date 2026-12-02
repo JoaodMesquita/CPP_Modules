@@ -13,7 +13,7 @@
 #define INVALID_DATE "Error: Invalid date."
 #define INVALID_EXCHANGE_RATE "Error: Invalid exchange rate."
 #define DUPLICATE_DATE "Error: Duplicate date."
-#define WRONG_DATE_FORMAT "Error: Wrong date format => <YYYY-DD-MM>."
+#define WRONG_DATE_FORMAT "Error: Wrong date format. Correct format: <YYYY-DD-MM>."
 #define YEAR_ERROR "Error: year out of range."
 #define MONTH_ERROR "Error: month out of range."
 #define DAY_ERROR "Error: day out of range."
