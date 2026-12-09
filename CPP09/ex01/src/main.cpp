@@ -12,6 +12,7 @@ int	main(int ac, char **av)
 	{
 		RPN test;
 		test.result(av[1]);
+		std::stack<int>container = test.getElements();
 	}
 	catch(const std::exception& e)
 	{
