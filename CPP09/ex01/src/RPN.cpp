@@ -23,7 +23,9 @@ std::stack<int> RPN::getElements()
 {
 	return _elements;
 }
-
+//error if empty or spaces
+//error in divison by 0
+//result must end with only 1 value in the stack
 void RPN::result(const std::string& input)
 {
 	for (std::size_t i = 0; i < input.size(); i++)
